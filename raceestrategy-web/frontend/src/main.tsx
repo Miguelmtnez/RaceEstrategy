@@ -17,7 +17,7 @@ import { CrashBoundary } from './components/CrashBoundary';
 import './styles.css';
 
 // Registrar Service Worker para soporte PWA (instalable en móviles y offline básico)
-if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch((err) => {
       console.warn('[PWA] Fallo al registrar Service Worker:', err);

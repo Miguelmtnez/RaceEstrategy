@@ -413,3 +413,166 @@
 .guide-privacy-card svg{color:#2c806a;flex-shrink:0;margin-top:2px}
 .guide-privacy-card strong{display:block;margin-bottom:4px;color:#234937;font-size:13px}
 .guide-privacy-card p{margin:0;line-height:1.55}
+
+
+/* PWA INSTALL BANNER & MODAL */
+.pwa-install-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: linear-gradient(105deg, #184c3b, #246a52);
+  color: #f0fdf4;
+  padding: 14px 20px;
+  border-radius: 14px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 18px rgba(24, 76, 59, 0.18);
+  border: 1px solid #368167;
+  animation: slideDown 0.3s ease-out;
+  width: 100%;
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pwa-install-content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+.pwa-install-icon {
+  width: 42px;
+  height: 42px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #a7f3d0;
+  flex-shrink: 0;
+}
+.pwa-install-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.pwa-install-text strong {
+  font-size: 14px;
+  color: #ffffff;
+}
+.pwa-install-text span {
+  font-size: 12px;
+  color: #c4ebd7;
+  line-height: 1.4;
+}
+.pwa-install-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.pwa-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #a7f3d0;
+  color: #064e3b;
+  border: 0;
+  padding: 9px 15px;
+  border-radius: 9px;
+  font-weight: 750;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+  white-space: nowrap;
+}
+.pwa-install-btn:hover {
+  background: #6ee7b7;
+  transform: translateY(-1px);
+}
+.pwa-close-btn {
+  background: transparent;
+  border: 0;
+  color: #c4ebd7;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.pwa-close-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Modal explicativo iOS */
+.pwa-ios-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.pwa-ios-sheet {
+  background: #ffffff;
+  width: 100%;
+  max-width: 480px;
+  border-radius: 20px 20px 0 0;
+  padding: 24px 24px 34px;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* RESPONSIVE FLEXIBLE EN PANTALLAS PEQUEÑAS (iPhone SE, móviles estrechos < 400px) */
+@media (max-width: 500px) {
+  .pwa-install-banner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  .pwa-install-actions {
+    justify-content: flex-end;
+    width: 100%;
+  }
+  .pwa-install-btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .auth-form-area {
+    padding: 16px 14px !important;
+  }
+  .auth-box {
+    padding: 10px 0 !important;
+  }
+  .auth-box h2 {
+    font-size: 24px !important;
+    line-height: 1.2 !important;
+  }
+  .auth-subtitle {
+    font-size: 13px !important;
+    margin-bottom: 20px !important;
+  }
+  .auth-switch button {
+    padding: 9px !important;
+    font-size: 12px !important;
+  }
+  .input-wrap {
+    padding: 0 10px !important;
+  }
+  .input-wrap input {
+    font-size: 16px !important;
+    height: 44px !important;
+  }
+  .auth-submit {
+    min-height: 48px !important;
+    font-size: 14px !important;
+    padding: 12px 16px !important;
+  }
+  .auth-footnote {
+    font-size: 11px !important;
+  }
+}
