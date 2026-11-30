@@ -16,6 +16,12 @@ import TermsPage from './pages/TermsPage';
 import { CrashBoundary } from './components/CrashBoundary';
 import './styles.css';
 
+// Guardar el evento de instalación globalmente para que no se pierda al montar la Sidebar
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  (window as unknown as { __deferredPrompt?: Event }).__deferredPrompt = e;
+});
+
 // Registrar Service Worker para soporte PWA (instalable en móviles y offline básico)
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

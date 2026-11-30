@@ -23,9 +23,17 @@ export function Sidebar({ user, logout, deleteAccount, open, close }: Props) {
       return;
     }
 
+    // Recuperar el evento si ya ocurrió antes de abrir la Sidebar
+    const globalPrompt = (window as unknown as { __deferredPrompt?: BeforeInstallPromptEvent }).__deferredPrompt;
+    if (globalPrompt) {
+      setDeferredPrompt(globalPrompt);
+    }
+
     const handler = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      const p = e as BeforeInstallPromptEvent;
+      (window as unknown as { __deferredPrompt?: BeforeInstallPromptEvent }).__deferredPrompt = p;
+      setDeferredPrompt(p);
     };
 
     window.addEventListener('beforeinstallprompt', handler);
