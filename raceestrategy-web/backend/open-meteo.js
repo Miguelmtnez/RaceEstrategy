@@ -43,7 +43,7 @@ async function fetchJson(fetchImpl, url) {
   return response.json();
 }
 
-async function geocodeLocation(fetchImpl, location) {
+async function geocodeLocationOriginal(fetchImpl, location) {
   const coordinates = parseCoordinates(location);
   if (coordinates) return { ...coordinates, name: location };
 
@@ -62,6 +62,38 @@ async function geocodeLocation(fetchImpl, location) {
     longitude: result.longitude,
     name: [result.name, ...qualifiers].join(', '),
   };
+}
+
+// Fallback de geocodificación. Conservamos la implementación original intacta.
+// Algunos nombres de zonas o calles no son localidades en Open-Meteo.
+function geocodingCandidates(location) {
+  const original = String(location || '').replace(/\+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!original) return [];
+  const parts = original.split(',').map(part => part.trim()).filter(Boolean);
+  const withoutArea = value => value.replace(/\s+(?:zona\s+centro|centro|casco\s+antiguo|casco\s+urbano)$/i, '').trim();
+  const variants = [original, withoutArea(original)];
+  if (parts.length > 1) {
+    // Para una calle con municipio, probar antes el municipio que otras calles.
+    if (/^(?:calle|avenida|avda\.?|plaza|paseo|carretera|camino)\b/i.test(parts[0])) {
+      variants.push(parts[parts.length - 1]);
+    }
+    variants.push(parts[0], withoutArea(parts[0]), parts[parts.length - 1]);
+  }
+  return [...new Set(variants.filter(value => value.length >= 2))];
+}
+
+async function geocodeLocation(fetchImpl, location) {
+  const original = String(location || '').trim();
+  for (const candidate of geocodingCandidates(original)) {
+    try {
+      const point = await geocodeLocationOriginal(fetchImpl, candidate);
+      if (point) return { ...point, approximate: Boolean(point.approximate) || candidate !== original };
+    } catch (error) {
+      // Si falla este candidato, intentar el siguiente; los demás puntos
+      // de la ruta también podrán seguir resolviéndose.
+    }
+  }
+  return null;
 }
 
 function weatherSeverity(code) {
@@ -134,12 +166,17 @@ export async function getRouteWeather({ recommendation, startLocation, fetchImpl
   const routePoints = extractRoutePoints(recommendation, startLocation);
   if (!routePoints.length) throw new Error('No hay ubicaciones disponibles para consultar el pronóstico.');
 
-  const geocoded = await Promise.all(routePoints.map(location => geocodeLocation(fetchImpl, location)));
+  const attempts = await Promise.allSettled(routePoints.map(location => geocodeLocation(fetchImpl, location)));
+  const geocoded = attempts.map(attempt => attempt.status === 'fulfilled' ? attempt.value : null);
   const locations = geocoded
     .map((coordinates, index) => coordinates && { ...coordinates, routePoint: routePoints[index] })
     .filter(Boolean);
-  const unresolvedLocations = routePoints.filter((_, index) => !geocoded[index]);
+  const unresolvedLocations = routePoints.filter((_, index) => !geocoded[index] || geocoded[index].approximate);
 
+  if (!locations.length && startLocation?.trim()) {
+    const fallback = await geocodeLocation(fetchImpl, startLocation).catch(() => null);
+    if (fallback) locations.push({ ...fallback, routePoint: startLocation, approximate: true });
+  }
   if (!locations.length) throw new Error('No se pudieron localizar los puntos de la ruta para consultar el pronóstico.');
 
   const url = new URL(FORECAST_URL);
