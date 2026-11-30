@@ -674,7 +674,8 @@ app.delete('/api/auth/account', account, async (req, res) => {
   }
 });
 app.post('/api/routes/recommend', account, async (req, res) => {
-  const source = sourceFromQuery(req) || 'import';
+  // Conforme a las condiciones de Strava 2026, ningún dato procedente de la API de Strava
+  // puede ser enviado o procesado por modelos de IA externos. Solo se utilizan actividades manuales/importadas.
   const { sport, targetDistance, targetElevation, routeType, startLocation, endLocation } = req.body || {};
 
   if (!targetDistance || !startLocation) {
@@ -682,14 +683,13 @@ app.post('/api/routes/recommend', account, async (req, res) => {
   }
 
   try {
-    // 1. Obtenemos las actividades del usuario (Strava o importadas)
+    // 1. Obtenemos estrictamente las actividades importadas por el usuario (archivos GPX/FIT/ZIP)
+    // Excluimos taxativamente la API de Strava de la alimentación a Gemini
     let activities = [];
     try {
-      activities = await activitiesForUser(req.user.id, source);
+      activities = await activitiesForUser(req.user.id, 'import');
     } catch {
-      // Si falla la fuente solicitada, probamos la otra
-      const altSource = source === 'api' ? 'import' : 'api';
-      try { activities = await activitiesForUser(req.user.id, altSource); } catch { activities = []; }
+      activities = [];
     }
 
     // 2. Ordenamos por fecha descendente para coger las más recientes

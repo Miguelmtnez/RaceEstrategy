@@ -11,8 +11,19 @@ import MLPage from './pages/MLPage';
 import RoutesPage from './pages/RoutesPage';
 import MyRoutesPage from './pages/MyRoutesPage';
 import StravaExportGuidePage from './pages/StravaExportGuidePage';
+import PrivacyPage from './pages/PrivacyPage';
+import TermsPage from './pages/TermsPage';
 import { CrashBoundary } from './components/CrashBoundary';
 import './styles.css';
+
+// Registrar Service Worker para soporte PWA (instalable en móviles y offline básico)
+if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((err) => {
+      console.warn('[PWA] Fallo al registrar Service Worker:', err);
+    });
+  });
+}
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('No se ha encontrado el elemento #root del frontend.');
@@ -33,6 +44,8 @@ ReactDOM.createRoot(rootElement).render(
           <Route path="/rutas" element={<RoutesPage />} />
           <Route path="/mis-rutas" element={<MyRoutesPage />} />
           <Route path="/guia-exportar-strava" element={<StravaExportGuidePage />} />
+          <Route path="/privacidad" element={<PrivacyPage />} />
+          <Route path="/terminos" element={<TermsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

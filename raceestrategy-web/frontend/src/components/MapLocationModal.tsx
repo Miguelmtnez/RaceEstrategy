@@ -70,7 +70,7 @@ export function MapLocationModal({ title, initialCoords, onSelect, onClose }: Pr
     const map = L.map(mapContainerRef.current).setView([startLat, startLng], 14);
     mapInstanceRef.current = map;
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
 

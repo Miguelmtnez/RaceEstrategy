@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /privacidad
+Allow: /terminos
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /actividades
+Disallow: /perfil
+Disallow: /ia
+Disallow: /rutas
+Disallow: /mis-rutas
+
+Sitemap: https://raceestrategy.netlify.app/sitemap.xml

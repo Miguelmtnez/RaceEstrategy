@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound, CheckCircle2, ShieldCheck, KeyRound, ArrowLeft } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { api, User } from '../lib/api';
 import { Brand, Landscape } from '../components/Brand';
 
@@ -71,7 +71,12 @@ export default function AuthPage() {
       </section>
 
       <section className="auth-form-area">
-        <div className="auth-mobile-brand"><Brand /></div>
+        <div className="auth-mobile-brand">
+          <Brand />
+          <p style={{ margin: '8px 0 0', fontSize: '13px', color: '#4b5563', textAlign: 'center' }}>
+            Conecta Strava o sube GPX/FIT, analiza tu ritmo y optimiza tus rutas.
+          </p>
+        </div>
         <div className="auth-box">
           <div className="auth-overline"><span className="tiny-dot" /> RACEESTRATEGY CLUB</div>
           <h2>
@@ -86,9 +91,25 @@ export default function AuthPage() {
           </p>
 
           {mode !== 'forgot' ? (
-            <div className="auth-switch" role="group" aria-label="Acceso">
-              <button className={mode === 'register' ? 'active' : ''} onClick={() => switchMode('register')} type="button">Crear cuenta</button>
-              <button className={mode === 'login' ? 'active' : ''} onClick={() => switchMode('login')} type="button">Iniciar sesión</button>
+            <div className="auth-switch" role="tablist" aria-label="Acceso">
+              <button
+                role="tab"
+                aria-selected={mode === 'register'}
+                className={mode === 'register' ? 'active' : ''}
+                onClick={() => switchMode('register')}
+                type="button"
+              >
+                Crear cuenta
+              </button>
+              <button
+                role="tab"
+                aria-selected={mode === 'login'}
+                className={mode === 'login' ? 'active' : ''}
+                onClick={() => switchMode('login')}
+                type="button"
+              >
+                Iniciar sesión
+              </button>
             </div>
           ) : (
             <button
@@ -214,6 +235,11 @@ export default function AuthPage() {
           )}
 
           <div className="auth-footnote"><ShieldCheck size={17}/> Tus actividades son privadas y solo podrás verlas tú.</div>
+          
+          <div style={{ marginTop: '16px', fontSize: '12px', color: '#64748b', lineHeight: 1.5, textAlign: 'center' }}>
+            Al continuar aceptas nuestros <Link to="/terminos" style={{ color: '#2b6b55', fontWeight: 600, textDecoration: 'underline' }}>Términos</Link> y reconoces nuestra <Link to="/privacidad" style={{ color: '#2b6b55', fontWeight: 600, textDecoration: 'underline' }}>Política de Privacidad</Link> (incluido el tratamiento de pulsaciones GPS y cardíacas conforme al RGPD).
+          </div>
+
           {mode === 'register' && (
             <div className="auth-benefits">
               <span><CheckCircle2 size={17}/> Perfil personal</span>
@@ -221,7 +247,15 @@ export default function AuthPage() {
             </div>
           )}
         </div>
-        <div className="auth-bottom">© {new Date().getFullYear()} RaceEstrategy <span>Hecho para amantes del deporte <span>✳</span></span></div>
+        <footer className="auth-bottom">
+          <span>© {new Date().getFullYear()} RaceEstrategy</span>
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <Link to="/privacidad" style={{ color: 'inherit', textDecoration: 'none' }}>Privacidad</Link>
+            <span>·</span>
+            <Link to="/terminos" style={{ color: 'inherit', textDecoration: 'none' }}>Términos</Link>
+          </div>
+          <span>Hecho para amantes del deporte <span aria-hidden="true">✳</span></span>
+        </footer>
       </section>
     </main>
   );

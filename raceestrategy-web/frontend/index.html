@@ -3,17 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f6f8f3" />
-    <meta name="description" content="RaceEstrategy · tu espacio deportivo y tus estadísticas." />
-    <title>RaceEstrategy · Tu deporte, tu camino</title>
+    <meta name="theme-color" content="#1b4d3e" />
+    <title>RaceEstrategy · Análisis deportivo, rutas e inteligencia de entrenamiento</title>
+    <meta name="description" content="RaceEstrategy: conecta Strava o sube tus rutas GPX/FIT, analiza tus estadísticas de ritmo, consulta la meteorología de tu recorrido y planifica con precisión." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="RaceEstrategy · Tu deporte, tu camino" />
+    <meta property="og:description" content="Análisis deportivo y planificación de rutas inteligentes a partir de tus actividades." />
+    <meta property="og:url" content="https://raceestrategy.netlify.app/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/pwa-192.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="RaceEstrategy" />
     <link rel="stylesheet" href="/src/boot.css" />
     <script>
-      // Un fallo al cargar un módulo ya no deja únicamente una pantalla vacía.
       window.addEventListener('error', function (event) {
         var root = document.getElementById('root');
         var boot = document.getElementById('boot-message');
         if (!root || !boot) return;
-        boot.innerHTML = '<div>RaceEstrategy no ha podido iniciar la interfaz.<small>Comprueba que ejecutaste npm install en frontend y que npm run dev no muestra errores.<br>Abre F12 → Consola para ver el error concreto.</small></div>';
+        boot.innerHTML = '<div>No se pudo iniciar la aplicación.<small>Por favor, recarga la página o vuelve a intentarlo en unos instantes.</small></div>';
         console.error('[RaceEstrategy] Error al iniciar:', event.message);
       });
       window.addEventListener('unhandledrejection', function (event) {
@@ -22,7 +31,7 @@
     </script>
   </head>
   <body>
-    <div id="root"><div id="boot-message"><div>Preparando RaceEstrategy…<small>Si no carga, comprueba las terminales del frontend y backend.</small></div></div></div>
+    <div id="root"><div id="boot-message"><div>Cargando RaceEstrategy…</div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
