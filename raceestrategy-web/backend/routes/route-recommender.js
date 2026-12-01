@@ -50,12 +50,15 @@ export async function recommendRouteWithAI({ recentActivities = [], targetParams
     return `${idx + 1}. ${sport} - ${distKm || '?'} km, ${elev !== null ? `${elev} m desnivel` : 'desnivel no reg.'} en ${mins || '?'} min (${a.name || 'Sin título'})`;
   }).join('\n');
 
-  const travelMode = (targetParams.sport === 'Running' || targetParams.sport === 'Senderismo') ? 'walking' : 'bicycling';
-  const start = targetParams.startLocation || 'No especificado';
-  const end = targetParams.endLocation || start;
-
   const isHiking = targetParams.sport === 'Senderismo';
   const isRunning = targetParams.sport === 'Running';
+  const isMtb = targetParams.sport === 'MTB';
+  const distNum = Number.parseFloat(String(targetParams.targetDistance || '').replace(',', '.'));
+  const waypointCount = Number.isFinite(distNum) && distNum > 0 ? Math.max(2, Math.round(distNum / 10)) : 3;
+  // Google Maps 'bicycling' prioriza carreteras asfaltadas; para MTB usamos 'walking' para seguir pistas y senderos.
+  const travelMode = (isRunning || isHiking || isMtb) ? 'walking' : 'bicycling';
+  const start = targetParams.startLocation || 'No especificado';
+  const end = targetParams.endLocation || start;
 
   // Instrucciones específicas por deporte
   const sportInstructions = isHiking
@@ -65,6 +68,9 @@ export async function recommendRouteWithAI({ recentActivities = [], targetParams
     : isRunning
     ? `4. ⚡ **Estrategia de Ritmo / Esfuerzo**: Ritmo objetivo en min/km adaptado al desnivel y perfil.
 5. 💧 **Consejos de Seguridad y Avituallamiento**: Hidratación recomendada y puntos clave.`
+    : isMtb
+    ? `4. ⚡ **Estrategia de Ritmo / Esfuerzo**: Ritmo estimado en MTB (km/h adaptado a pistas forestales, senderos y subidas técnicas) y gestión de esfuerzo.
+5. 🧰 **Terreno, Técnica y Material MTB**: Tipo de firme (pista forestal, sendero, trialera, grava), presión recomendada, kit antipinchazos, agua y puntos clave de seguridad.`
     : `4. ⚡ **Estrategia de Ritmo / Esfuerzo**: Consejos de ritmo (km/h o vatios) basados en sus actividades.
 5. 💧 **Consejos de Seguridad y Avituallamiento**: Hidratación recomendada y puntos clave.`;
 
@@ -72,6 +78,8 @@ export async function recommendRouteWithAI({ recentActivities = [], targetParams
     ? 'guía de montaña, senderismo y trekking (excursionismo a pie)'
     : isRunning
     ? 'entrenador de atletismo y running de fondo'
+    : isMtb
+    ? 'guía y entrenador experto en MTB / bicicleta de montaña'
     : 'entrenador de ciclismo de ruta y montaña';
 
   // 2. Construimos el prompt con reglas estrictas
@@ -81,15 +89,18 @@ El usuario ha seleccionado explícitamente la disciplina: **${targetParams.sport
 ¡ATENCIÓN OBLIGATORIA!:
 ${isHiking ? '- Esta es una ruta EXCLUSIVA DE SENDERISMO / MONTAÑA A PIE (TREKKING / HIKING). NO es una ruta en bicicleta ni cicloturista bajo ningún concepto. Habla siempre de caminar, sendas, pistas forestales, cumbres y caminos peatonales.' : ''}
 ${isRunning ? '- Esta es una ruta de RUNNING / CARRERA A PIE. NO es de ciclismo.' : ''}
+${isMtb ? '- Esta es una ruta EXCLUSIVA DE MTB (BICICLETA DE MONTAÑA) POR TIERRA Y MONTAÑA. Al menos el 50 % del recorrido total debe transcurrir por caminos de tierra, pistas forestales y senderos sin asfaltar (evita carreteras nacionales/comarcales salvo enlaces o cruces puntuales). Si hace falta para completar el kilometraje sin alejarte demasiado, puedes plantear un circuito/bucle dando la vuelta alrededor de una zona de monte, pinar o punto cercano.' : ''}
+- CONTROL ESTRICTO DE DISTANCIA Y WAYPOINTS: La distancia total del recorrido en Google Maps DEBE ajustarse a **${targetParams.targetDistance} km** (margen máximo ±15%). Incluye exactamente **${waypointCount} waypoints cercanos** al punto de inicio (${start}) y coherentes entre sí; en rutas circulares ningún waypoint debe alejarse más de la mitad de la distancia objetivo en línea recta. NUNCA añadas puntos lejanos que disparen el kilometraje.
+- FORMATO OBLIGATORIO DE PUNTOS EN GOOGLE MAPS (CON CÓDIGO POSTAL): Todos los puntos del enlace ('origin', 'destination' y cada 'waypoint') DEBEN incluir **nombre/calle o pedanía + Código Postal (CP) + localidad + provincia** (ejemplo: 'El Bacarot, 03114, Alicante, España'). PROHIBIDO poner nombres genéricos sin CP como "Sierra de Fontcalent" que Google Maps no pueda localizar.
 
 HISTORIAL RECIENTE DEL DEPORTISTA:
 ${activitiesSummary || 'No hay actividades recientes registradas; asume un nivel intermedio.'}
 
-PARÁMETROS SELECCIONADOS POR EL USUARIO:
+PARÁMETROS SELECCIONADOS POR EL USUARIO (CUMPLIMIENTO ESTRICTO ±15% MÁXIMO):
 - Disciplina: ${targetParams.sport}
-- Distancia objetivo: ${targetParams.targetDistance || 'No especificada'}
-- Desnivel positivo: ${targetParams.targetElevation || 'No especificado'}
-- Dificultad / Tipo: ${targetParams.routeType || 'No especificado'}
+- Distancia objetivo: ${targetParams.targetDistance || 'No especificada'} (desviación máxima permitida: ±15%)
+- Desnivel positivo: ${targetParams.targetElevation || 'No especificado'} (desviación máxima estricta permitida: ±50 m)
+- Dificultad / Tipo: ${targetParams.routeType || 'No especificado'} (respeta estrictamente este nivel)
 - Punto de salida: ${start}
 - Punto de llegada: ${end}
 
@@ -98,7 +109,7 @@ INSTRUCCIONES DE RESPUESTA (Formato Markdown):
    - Nombre de la ruta o sendero y descripción paso a paso a pie saliendo de "${start}" y llegando a "${end}".
    - Nombres de senderos, PR, GR, caminos de herradura, collados o pistas forestales.
 2. 📍 **Recorrido en Google Maps con Waypoints Obligatorios**:
-   - Para que Google Maps no trace una línea recta de 100 metros o una simple calle entre origen y destino, DEBES OBLIGATORIAMENTE incluir entre 3 y 5 waypoints/puntos de paso intermedios reales de la ruta que pasen por los pueblos, montañas o cruces descritos arriba.
+   - Para que Google Maps no trace una línea recta ni dispare el kilometraje, DEBES incluir **${waypointCount} waypoints/puntos de paso** intermedios reales y cercanos que ajusten la distancia total al ±15% máximo de ${targetParams.targetDistance || 'la distancia objetivo'}.
    - Formato oficial estricto:
      https://www.google.com/maps/dir/?api=1&origin=[Origen]&destination=[Destino]&waypoints=[PuntoPaso1]%7C[PuntoPaso2]%7C[PuntoPaso3]&travelmode=${travelMode}
    - Sustituye los espacios por + o %20 y separa cada waypoint con la barra vertical codificada (%7C).

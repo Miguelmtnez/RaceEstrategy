@@ -42,16 +42,10 @@ export function MapLocationModal({ title, initialCoords, onSelect, onClose }: Pr
       const houseNumber = addr.house_number ? ` ${addr.house_number}` : '';
       const locality = addr.city || addr.town || addr.village || addr.municipality || addr.suburb || '';
 
-      let formattedStreet = '';
-      if (street && locality) {
-        formattedStreet = `${street}${houseNumber}, ${locality}`;
-      } else if (street) {
-        formattedStreet = `${street}${houseNumber}`;
-      } else if (locality) {
-        formattedStreet = locality;
-      } else {
-        formattedStreet = data.display_name?.split(',').slice(0, 2).join(',') || 'Calle seleccionada';
-      }
+      const streetPart = street ? `${street}${houseNumber}` : '';
+      const formattedStreet = [streetPart, locality].filter(Boolean).join(', ')
+        || data.display_name?.split(',').slice(0, 2).join(',')
+        || 'Calle seleccionada';
 
       setAddressName(formattedStreet);
     } catch {

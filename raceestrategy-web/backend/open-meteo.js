@@ -69,15 +69,20 @@ async function geocodeLocationOriginal(fetchImpl, location) {
 function geocodingCandidates(location) {
   const original = String(location || '').replace(/\+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!original) return [];
-  const parts = original.split(',').map(part => part.trim()).filter(Boolean);
+  const parts = original
+    .split(',')
+    .map(part => part.trim())
+    .filter(part => part && !/^\d{4,6}$/.test(part) && !/^(?:españa|espana|spain)$/i.test(part));
   const withoutArea = value => value.replace(/\s+(?:zona\s+centro|centro|casco\s+antiguo|casco\s+urbano)$/i, '').trim();
   const variants = [original, withoutArea(original)];
-  if (parts.length > 1) {
-    // Para una calle con municipio, probar antes el municipio que otras calles.
-    if (/^(?:calle|avenida|avda\.?|plaza|paseo|carretera|camino)\b/i.test(parts[0])) {
+  if (parts.length > 0) {
+    const isStreet = /^(?:calle|c\/|avenida|avda\.?|plaza|paseo|carretera|camino)\b/i.test(parts[0]);
+    if (isStreet && parts.length > 1) {
       variants.push(parts[parts.length - 1]);
     }
-    variants.push(parts[0], withoutArea(parts[0]), parts[parts.length - 1]);
+    for (const part of parts) {
+      variants.push(part, withoutArea(part));
+    }
   }
   return [...new Set(variants.filter(value => value.length >= 2))];
 }
@@ -171,7 +176,7 @@ export async function getRouteWeather({ recommendation, startLocation, fetchImpl
   const locations = geocoded
     .map((coordinates, index) => coordinates && { ...coordinates, routePoint: routePoints[index] })
     .filter(Boolean);
-  const unresolvedLocations = routePoints.filter((_, index) => !geocoded[index] || geocoded[index].approximate);
+  const unresolvedLocations = routePoints.filter((_, index) => !geocoded[index]);
 
   if (!locations.length && startLocation?.trim()) {
     const fallback = await geocodeLocation(fetchImpl, startLocation).catch(() => null);

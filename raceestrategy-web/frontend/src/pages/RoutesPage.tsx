@@ -96,7 +96,7 @@ export default function RoutesPage() {
       .catch(() => navigate('/'));
   }, [navigate]);
 
-  const handleSportChange = (sport: 'Ciclismo' | 'Running' | 'Senderismo') => {
+  const handleSportChange = (sport: 'Ciclismo' | 'MTB' | 'Running' | 'Senderismo') => {
     setForm(prev => ({
       ...prev,
       sport,
@@ -124,8 +124,9 @@ export default function RoutesPage() {
           const data = await res.json();
           const addr = data.address || {};
           const street = addr.road || addr.pedestrian || addr.square || '';
+          const houseNumber = addr.house_number ? ` ${addr.house_number}` : '';
           const locality = addr.city || addr.town || addr.village || addr.suburb || 'Ubicación actual';
-          const name = street ? `${street}, ${locality}` : locality;
+          const name = street ? `${street}${houseNumber}, ${locality}` : locality;
           setForm(prev => ({ ...prev, [field]: name }));
         } catch {
           setForm(prev => ({ ...prev, [field]: 'Ubicación actual' }));
@@ -376,6 +377,28 @@ export default function RoutesPage() {
                       }}
                     >
                       <Bike size={16} /> Ciclismo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSportChange('MTB')}
+                      style={{
+                        flex: 1,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        padding: '10px 8px',
+                        borderRadius: '10px',
+                        border: form.sport === 'MTB' ? '2px solid #27775f' : '1px solid #dce8df',
+                        background: form.sport === 'MTB' ? '#eaf4eb' : '#f8faf8',
+                        color: form.sport === 'MTB' ? '#1f5a46' : '#617568',
+                        fontWeight: 700,
+                        fontSize: '0.88rem',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s',
+                      }}
+                    >
+                      <Bike size={16} /> MTB
                     </button>
                     <button
                       type="button"
