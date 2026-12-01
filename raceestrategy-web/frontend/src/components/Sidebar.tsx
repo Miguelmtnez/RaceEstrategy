@@ -13,15 +13,15 @@ type Props = { user: User; logout: () => void; deleteAccount: () => void; open: 
 export function Sidebar({ user, logout, deleteAccount, open, close }: Props) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosGuide, setShowIosGuide] = useState(false);
-  const [isStandalone, setIsStandalone] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [isStandalone] = useState(() =>
+    window.matchMedia('(display-mode: standalone)').matches
+    || (window.navigator as unknown as { standalone?: boolean }).standalone === true
+  );
 
   useEffect(() => {
-    const isRunningStandalone = window.matchMedia('(display-mode: standalone)').matches 
-      || (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    if (isRunningStandalone) {
-      setIsStandalone(true);
-      return;
-    }
+    if (isStandalone) return;
 
     // Recuperar el evento si ya ocurrió antes de abrir la Sidebar
     const globalPrompt = (window as unknown as { __deferredPrompt?: BeforeInstallPromptEvent }).__deferredPrompt;
@@ -72,36 +72,89 @@ export function Sidebar({ user, logout, deleteAccount, open, close }: Props) {
       {!isStandalone && (
         <button
           type="button"
+          className="sidebar-install-btn"
           onClick={handleInstall}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            background: 'linear-gradient(135deg, #e9f4eb, #f2f8f0)',
-            border: '1px solid #cce4d1',
-            borderRadius: '12px',
-            padding: '12px 14px',
-            color: '#1b4d3e',
-            fontWeight: 700,
-            fontSize: '13px',
-            cursor: 'pointer',
-            marginBottom: '14px',
-            width: '100%',
-            textAlign: 'left'
-          }}
         >
-          <Smartphone size={20} color="#27775f" />
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <Smartphone size={20} color="#27775f" style={{ flexShrink: 0 }} />
+          <div className="sidebar-install-text">
             <span>Instalar en el móvil</span>
-            <small style={{ fontSize: '10px', color: '#688272', fontWeight: 500 }}>Usar sin navegador</small>
+            <small>Usar sin navegador</small>
           </div>
-          <ChevronRight size={15} style={{ marginLeft: 'auto', color: '#88a391' }} />
+          <ChevronRight size={15} className="sidebar-install-chevron" />
         </button>
       )}
 
       <div className="sidebar-callout"><CloudSun size={24}/><strong>Pasito a pasito</strong><p>Las mejores rutas empiezan con unas buenas ganas de salir.</p><span>¡Sigue en movimiento! <ArrowUpRight size={15}/></span></div>
       <div className="side-account"><span className="account-avatar">{user.name.slice(0,1).toUpperCase()}</span><span className="account-text"><strong>{user.name}</strong><small>{user.email}</small></span><button type="button" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout}><LogOut size={19}/></button></div>
-      <button className="delete-account-btn" onClick={deleteAccount} type="button">Eliminar mi cuenta</button>
+      <button className="delete-account-btn" onClick={() => { setDeleteConfirmText(''); setShowDeleteModal(true); }} type="button">Eliminar mi cuenta</button>
+      {showDeleteModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-title"
+          style={{
+            position: 'fixed', inset: 0, zIndex: 9999,
+            backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex',
+            alignItems: 'center', justifyContent: 'center', padding: '1rem'
+          }}
+          onClick={() => setShowDeleteModal(false)}
+        >
+          <div
+            style={{
+              background: 'var(--bg-card, #18181b)', color: 'var(--text-primary, #f4f4f5)',
+              borderRadius: '12px', padding: '1.5rem', maxWidth: '420px', width: '100%',
+              border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 20px 40px rgba(0,0,0,0.4)'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="delete-account-title" style={{ margin: '0 0 0.75rem', fontSize: '1.1rem' }}>
+              Eliminar cuenta permanentemente
+            </h3>
+            <p style={{ margin: '0 0 1rem', fontSize: '0.9rem', lineHeight: 1.5, opacity: 0.85 }}>
+              Se eliminarán permanentemente tu cuenta y todos tus datos de RaceEstrategy. Si usas Google, se eliminará la identidad de RaceEstrategy, no tu cuenta de Google. También se revocará Strava si está conectado.
+            </p>
+            <label style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.4rem' }}>
+              Escribe <strong>ELIMINAR</strong> para confirmar:
+            </label>
+            <input
+              type="text"
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder="ELIMINAR"
+              autoFocus
+              style={{
+                width: '100%', padding: '0.55rem 0.75rem', borderRadius: '8px',
+                border: '1px solid rgba(255,255,255,0.2)', background: 'rgba(0,0,0,0.25)',
+                color: 'inherit', marginBottom: '1rem', boxSizing: 'border-box'
+              }}
+            />
+            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                style={{
+                  padding: '0.5rem 1rem', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.2)',
+                  background: 'transparent', color: 'inherit', cursor: 'pointer'
+                }}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={deleteConfirmText !== 'ELIMINAR'}
+                onClick={() => { setShowDeleteModal(false); deleteAccount(); }}
+                style={{
+                  padding: '0.5rem 1rem', borderRadius: '8px', border: 'none',
+                  background: deleteConfirmText === 'ELIMINAR' ? '#dc2626' : 'rgba(220,38,38,0.35)',
+                  color: '#fff', cursor: deleteConfirmText === 'ELIMINAR' ? 'pointer' : 'not-allowed'
+                }}
+              >
+                Eliminar cuenta
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </aside>
 
     {showIosGuide && (

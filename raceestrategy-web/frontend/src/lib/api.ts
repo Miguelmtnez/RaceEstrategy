@@ -49,11 +49,6 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 }
 
 export async function confirmAndDeleteAccount() {
-  const confirmed = window.confirm(
-    'Se eliminarán permanentemente tu cuenta y todos tus datos de RaceEstrategy. Si usas Google, se eliminará la identidad de RaceEstrategy, no tu cuenta de Google. También se revocará Strava si está conectado. ¿Continuar?',
-  );
-  if (!confirmed || window.prompt('Escribe ELIMINAR para confirmar') !== 'ELIMINAR') return false;
-
   await api<{ ok: boolean }>('/auth/account', { method: 'DELETE' });
   return true;
 }

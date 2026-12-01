@@ -3,6 +3,7 @@ import { ArrowLeft, Download, ExternalLink, FileArchive, FileSpreadsheet, HelpCi
 import { Link, useNavigate } from 'react-router-dom';
 import { api, confirmAndDeleteAccount, type User } from '../lib/api';
 import { Sidebar } from '../components/Sidebar';
+import { LoadingScreen } from '../components/LoadingScreen';
 
 export default function StravaExportGuidePage() {
   const navigate = useNavigate();
@@ -45,10 +46,12 @@ export default function StravaExportGuidePage() {
 
   if (loading) {
     return (
-      <main className="loading-screen">
-        <span className="loader" aria-hidden="true" />
-        <p>Cargando guía…</p>
-      </main>
+      <LoadingScreen
+        eyebrow="GUÍA DE IMPORTACIÓN"
+        title="Cargando guía"
+        subtitle="Preparando las instrucciones paso a paso para importar tu historial."
+        messages={['Cargando guía…']}
+      />
     );
   }
 

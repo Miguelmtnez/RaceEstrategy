@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, confirmAndDeleteAccount, type ImportStatus, type ProfileSport, type SportProfile, type StravaStatus, type User } from '../lib/api';
 import { Landscape } from '../components/Brand';
 import { Sidebar } from '../components/Sidebar';
+import { LoadingScreen, InlineLoader } from '../components/LoadingScreen';
 import SportsRatingCard from '../components/SportsRatingCard';
 import { getDistanceEquivalence, getTimeEquivalence, getElevationEquivalence } from '../lib/realWorldEquivalences';
 
@@ -100,7 +101,7 @@ export default function ProfilePage(){
   async function deleteAccount(){
     try{if(await confirmAndDeleteAccount())navigate('/',{replace:true})}catch(e){setError(e instanceof Error?e.message:'Error al eliminar la cuenta.')}
   }
-  if(loadingUser)return <div className="loading-screen"><span className="loader"/> Preparando tu perfil deportivo…</div>;
+  if(loadingUser)return <LoadingScreen eyebrow="TU HISTORIA DEPORTIVA" title="Preparando tu perfil deportivo" subtitle="Analizando tu evolución, tendencias y récords personales." messages={['Cargando tu perfil…', 'Evaluando tu progreso…', 'Calculando métricas…']} />;
   if(!user)return <div className="loading-screen"><p>{error||'Inicia sesión para continuar.'}</p><Link to="/" className="primary-btn">Volver</Link></div>;
 
   const choices:ProfileSport[]=['all','run','cycle','mtb','hike','other'];
@@ -125,7 +126,7 @@ export default function ProfilePage(){
         {!source ? <section className="data-panel profile-empty"><Mountain size={34}/><h3>Tu perfil empieza con una actividad</h3><p>Importa el historial de Strava o conecta tu cuenta desde el resumen para ver tu evolución.</p><Link to="/dashboard" className="primary-btn">Ir al resumen <ArrowRight size={17}/></Link></section> : <>
           <div className="profile-sport-tabs" role="group" aria-label="Filtrar por modalidad deportiva">{choices.map(choice=><button key={choice} className={sport===choice?'active':''} onClick={()=>setSport(choice)}><SportGlyph sport={choice}/>{SPORT_NAMES[choice]}</button>)}</div>
           {error&&<div className="info-banner error" role="alert">{error}</div>}
-          {loading?<div className="stats-loading"><span className="loader"/> Calculando estadísticas…</div>:profile&&<>
+          {loading?<InlineLoader text="Calculando estadísticas…" />:profile&&<>
             {(() => {
               const distEq = getDistanceEquivalence(profile.summary.distanceKm);
               const timeEq = getTimeEquivalence(profile.summary.movingHours);

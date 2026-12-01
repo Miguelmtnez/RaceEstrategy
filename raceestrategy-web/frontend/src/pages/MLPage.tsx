@@ -9,6 +9,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { api, confirmAndDeleteAccount, type User, type SavedRoute, type ActivityItem, getSavedRoutes } from '../lib/api';
 import { extractStravaCSV } from '../lib/importStrava';
 import { Sidebar } from '../components/Sidebar';
+import { LoadingScreen } from '../components/LoadingScreen';
 import MLActivityPicker, { type MlActivity, type ActivityType } from '../components/MLActivityPicker';
 
 type MlSport = 'Carrera'|'Bicicleta'|'MTB'|'Senderismo';
@@ -494,7 +495,14 @@ export default function MLPage() {
     finally { setBusy(false); }
   }
 
-  if (loading) return <div className="loading-screen"><span className="loader"/> Abriendo el laboratorio de IA…</div>;
+  if (loading) return (
+    <LoadingScreen
+      eyebrow="LABORATORIO DE IA"
+      title="Abriendo el laboratorio de IA"
+      subtitle="Preparando modelos de rendimiento y proyecciones deportivas."
+      messages={['Cargando modelos…', 'Calibrando parámetros…', 'Preparando laboratorio…']}
+    />
+  );
   if (!user) return <div className="loading-screen"><p>{error || 'Inicia sesión para continuar'}</p><Link to="/" className="primary-btn">Volver</Link></div>;
 
   return (

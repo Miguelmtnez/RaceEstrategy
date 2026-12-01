@@ -3,6 +3,7 @@ import { Activity, ArrowLeft, Bike, CalendarDays, ChevronLeft, ChevronRight, Clo
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, confirmAndDeleteAccount, type ActivityItem, type ActivityListing, type ImportStatus, type StravaStatus, type User } from '../lib/api';
 import { Sidebar } from '../components/Sidebar';
+import { LoadingScreen, InlineLoader } from '../components/LoadingScreen';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { HeartRateSeries } from '../lib/api';
 
@@ -139,7 +140,7 @@ export default function ActivitiesPage() {
   const sourcesAvailable=(status?.connected?1:0)+(importStatus?.imported?1:0);
   const noSource=(source==='import'&&!importStatus?.imported)||(source==='api'&&!status?.connected);
   const detailBack=`/actividades?source=${source}`;
-  if(loadingProfile)return <div className="loading-screen"><span className="loader"/> Preparando tus actividades…</div>;
+  if(loadingProfile)return <LoadingScreen eyebrow="MI DIARIO DEPORTIVO" title="Preparando tus actividades" subtitle="Cargando tu historial de entrenamientos y métricas." messages={['Leyendo tu historial…', 'Ordenando tus sesiones…', 'Preparando filtros…']} />;
   if(!user)return <div className="loading-screen"><p>{error||'Necesitas iniciar sesión.'}</p><Link className="primary-btn" to="/">Ir al inicio</Link></div>;
   return <div className="app-shell">
     <Sidebar user={user} logout={()=>void logout()} deleteAccount={()=>void deleteAccount()} open={menuOpen} close={()=>setMenuOpen(false)}/>
@@ -153,7 +154,7 @@ export default function ActivitiesPage() {
         {activityId ? <>
           <Link to={detailBack} className="activity-back"><ArrowLeft size={17}/> Volver a todas las actividades</Link>
           {error&&<div className="info-banner error" role="alert">{error}</div>}
-          {loading&&<div className="stats-loading"><span className="loader"/> Cargando entrenamiento…</div>}
+          {loading&&<InlineLoader text="Cargando entrenamiento…" />}
           {detail&&<>
             <div className="activity-hero"><span className="eyebrow">MI DIARIO DEPORTIVO</span><h1>{detail.name}</h1><p><CalendarDays size={17}/> {dateLabel(detail.date)} · {detail.sport} · {detail.source==='api'?'Conexión Strava':'Exportación Strava'}</p></div>
             <div className="activity-detail-grid">
@@ -182,7 +183,7 @@ export default function ActivitiesPage() {
             {error&&<div className="info-banner error" role="alert">{error}</div>}
             <section className="data-panel activity-results"><div className="panel-header"><div><span className="eyebrow">TODOS TUS ENTRENAMIENTOS</span><h3>{loading?'Consultando actividades…':`${fmt(listing?.total||0)} actividades`}</h3></div><span className="panel-chip"><RefreshCcw size={14}/> {source==='import'?'Historial importado':'Sincronizadas'}</span></div>
               {listing&&listing.total>0&&<div className="activity-mini-stats"><span><MapPin size={16}/>{fmt(listing.totals.distanceKm,1)} km</span><span><Clock3 size={16}/>{fmt(listing.totals.movingHours,1)} h</span><span><Mountain size={16}/>{fmt(listing.totals.elevationM)} m+</span></div>}
-              {loading?<div className="stats-loading"><span className="loader"/> Cargando actividades…</div>:listing?.total===0?<div className="activity-empty">No hemos encontrado entrenamientos con esos filtros.</div>:<div className="activity-rows">{listing?.items.map(a=><Link className="activity-row" key={a.id} to={`/actividades/${encodeURIComponent(a.id)}?source=${source}`}>
+              {loading?<InlineLoader text="Cargando actividades…" />:listing?.total===0?<div className="activity-empty">No hemos encontrado entrenamientos con esos filtros.</div>:<div className="activity-rows">{listing?.items.map(a=><Link className="activity-row" key={a.id} to={`/actividades/${encodeURIComponent(a.id)}?source=${source}`}>
                 <span className={`activity-glyph ${a.category}`}><SportIcon category={a.category}/></span><span className="activity-row-name"><strong>{a.name}</strong><small>{dateLabel(a.date)} · {a.sport}</small></span><span className="activity-row-metric"><strong>{a.distanceKm===null?'—':`${fmt(a.distanceKm,2)} km`}</strong><small>Distancia</small></span><span className="activity-row-metric activity-hide-mobile"><strong>{elapsed(a.movingSeconds)}</strong><small>Duración</small></span><span className="activity-row-metric activity-hide-mobile"><strong>{paceLabel(a)}</strong><small>Ritmo / velocidad</small></span><span className="activity-row-metric activity-hide-mobile"><strong>{a.averageHeartRate===null?'—':`${a.averageHeartRate} ppm`}</strong><small>FC media</small></span><ChevronRight size={17} className="activity-chevron"/>
               </Link>)}</div>}
               {listing&&listing.total>0&&<div className="activity-pagination"><label>Mostrar <select value={pageSize} onChange={e=>setPageSize(Number(e.target.value))}><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></label><p>Página {listing.page} de {listing.pages}</p><div><button aria-label="Página anterior" disabled={listing.page<=1||loading} onClick={()=>setPage(p=>Math.max(1,p-1))}><ChevronLeft size={19}/></button><button aria-label="Página siguiente" disabled={listing.page>=listing.pages||loading} onClick={()=>setPage(p=>p+1)}><ChevronRight size={19}/></button></div></div>}

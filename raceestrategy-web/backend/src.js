@@ -33,9 +33,18 @@ const isProduction = process.env.NODE_ENV === 'production';
 const COOKIE = 'race_session';
 const SESSION_SECONDS = 7 * 24 * 3600;
 const CACHE_MS = 15 * 60 * 1000;
+const MAX_CACHE_ENTRIES = 500;
 const cachedOverview = new Map();
 const cachedStravaActivities = new Map();
 const cachedHeartStreams = new Map();
+function setBoundedCache(cache, key, value) {
+  if (cache.has(key)) cache.delete(key);
+  else if (cache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
+  cache.set(key, value);
+}
 // La caché contiene datos deportivos solo durante el tiempo imprescindible.
 const purgeCache = setInterval(() => {
   for (const cache of [cachedOverview, cachedStravaActivities, cachedHeartStreams]) {
@@ -120,8 +129,19 @@ async function createSession(res, userId) {
 function csrfSameOrigin(req, res, next) {
   if (['GET','HEAD','OPTIONS'].includes(req.method)) return next();
   const origin = req.headers.origin;
-  // Vite usa un proxy: el navegador siempre envía el Origin del frontend.
-  if (origin && !FRONTEND_ALLOWED_ORIGINS.has(origin)) return res.status(403).json({ error: 'Origen no permitido.' });
+  if (origin) {
+    if (!FRONTEND_ALLOWED_ORIGINS.has(origin)) return res.status(403).json({ error: 'Origen no permitido.' });
+    return next();
+  }
+  const referer = req.headers.referer;
+  if (referer) {
+    try {
+      const refOrigin = new URL(referer).origin;
+      if (!FRONTEND_ALLOWED_ORIGINS.has(refOrigin)) return res.status(403).json({ error: 'Origen no permitido.' });
+    } catch {
+      return res.status(403).json({ error: 'Origen no permitido.' });
+    }
+  }
   next();
 }
 function publicError(e, fallback = 'No se pudo completar la operación.') {
@@ -181,6 +201,13 @@ async function validAccessToken(userId) {
 
 const app = express();
 app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=()');
+  next();
+});
 app.use(express.json({ limit: '16kb' }));
 app.use('/api', (req,res,next) => { res.set('Cache-Control', 'no-store'); next(); });
 // Strava llama directamente a Render: la ruta lleva un secreto independiente del token de verificación.
@@ -514,7 +541,7 @@ async function getStravaActivities(userId) {
     stravaFetch('https://www.strava.com/api/v3/athlete/activities?per_page=100&page=2', { headers })
   ]);
   const entry = { raw: [...page1, ...page2], athlete, ts: Date.now() };
-  cachedStravaActivities.set(userId, entry);
+  setBoundedCache(cachedStravaActivities, userId, entry);
   return entry;
 }
 app.get('/api/strava/overview', account, async (req,res) => {
@@ -525,7 +552,7 @@ app.get('/api/strava/overview', account, async (req,res) => {
   try {
     const { raw, athlete, ts } = await getStravaActivities(req.user.id);
     const value = buildOverview(raw, athlete);
-    cachedOverview.set(req.user.id, { value, ts });
+    setBoundedCache(cachedOverview, req.user.id, { value, ts });
     return res.json({ ...value, syncedAt: new Date(ts).toISOString(), cached: true, source: 'api' });
   } catch (e) {
     const { status, message } = publicError(e, 'No pudimos recuperar las actividades de Strava.');
@@ -612,7 +639,7 @@ app.get('/api/strava/activities/:id/heart-rate', account, async (req,res) => {
     const data = await stravaFetch(`https://www.strava.com/api/v3/activities/${id}/streams?keys=time,heartrate&key_by_type=true`,
       { headers: { Authorization: `Bearer ${token}` } });
     const value = sanitizeHeartSeries(data);
-    cachedHeartStreams.set(cacheKey, { value, ts: Date.now() });
+    setBoundedCache(cachedHeartStreams, cacheKey, { value, ts: Date.now() });
     return res.json(value);
   } catch(e) {
     const { status, message } = publicError(e, 'No pudimos cargar las pulsaciones de esta actividad.');

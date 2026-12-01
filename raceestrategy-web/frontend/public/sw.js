@@ -1,8 +1,11 @@
-const CACHE_NAME = 'raceestrategy-pwa-v1';
+const CACHE_NAME = 'raceestrategy-pwa-v2';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/favicon.svg',
+  '/apple-touch-icon.png',
+  '/pwa-192.png',
+  '/pwa-512.png',
   '/manifest.json'
 ];
 

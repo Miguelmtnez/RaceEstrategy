@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import { api, confirmAndDeleteAccount, User, getRouteRecommendation, RouteParams, RouteWeather, saveRoute } from '../lib/api';
 import { Sidebar } from '../components/Sidebar';
+import { LoadingScreen, InlineLoader } from '../components/LoadingScreen';
 import { MapLocationModal } from '../components/MapLocationModal';
 
 // Opciones de distancia de 5 en 5 km (de 5 km a 150 km)
@@ -228,9 +229,12 @@ export default function RoutesPage() {
 
   if (!user) {
     return (
-      <div className="loading-screen">
-        <div className="loader" /> Preparando tu espacio…
-      </div>
+      <LoadingScreen
+        eyebrow="EXPLORAR RUTAS"
+        title="Preparando el explorador"
+        subtitle="Conectando mapas, meteorología y planificación inteligente."
+        messages={['Iniciando explorador…', 'Cargando mapas…', 'Preparando entorno…']}
+      />
     );
   }
 
@@ -893,13 +897,13 @@ export default function RoutesPage() {
                     alignItems: 'center',
                     justifyContent: 'center',
                     minHeight: '260px',
-                    gap: '16px',
+                    gap: '12px',
                     color: '#65806f',
                   }}
                 >
-                  <div className="loader" />
-                  <p style={{ fontSize: '13px', maxWidth: '380px', textAlign: 'center', lineHeight: 1.6 }}>
-                    Gemini está diseñando tu ruta de {form.sport.toLowerCase()} ({form.targetDistance}, {form.targetElevation}) y generando el mapa...
+                  <InlineLoader text={`Diseñando tu ruta de ${form.sport.toLowerCase()}…`} />
+                  <p style={{ fontSize: '13px', maxWidth: '380px', textAlign: 'center', lineHeight: 1.6, margin: 0 }}>
+                    Calculando recorrido ({form.targetDistance}, {form.targetElevation}), trazando puntos clave y consultando el pronóstico del tiempo.
                   </p>
                 </div>
               )}

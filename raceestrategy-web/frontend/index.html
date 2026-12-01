@@ -11,10 +11,10 @@
     <meta property="og:description" content="Análisis deportivo y planificación de rutas inteligentes a partir de tus actividades." />
     <meta property="og:url" content="https://raceestrategy.netlify.app/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/pwa-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="RaceEstrategy" />
     <link rel="stylesheet" href="/src/boot.css" />
     <script>
@@ -31,7 +31,22 @@
     </script>
   </head>
   <body>
-    <div id="root"><div id="boot-message"><div>Cargando RaceEstrategy…</div></div></div>
+    <div id="root">
+      <div id="boot-message">
+        <div class="boot-card">
+          <div class="boot-logo-wrap">
+            <span class="boot-pulse"></span>
+            <svg width="42" height="42" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M7 21L13 11L18 19L22 13L25 18" stroke="#e9f4eb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="13" cy="11" r="1.8" fill="#a6d38b"/>
+              <circle cx="22" cy="13" r="1.6" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div class="boot-title">race<span>estrategy</span><i>.</i></div>
+          <div class="boot-bar"><span></span></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

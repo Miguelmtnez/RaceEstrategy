@@ -7,6 +7,7 @@ import { extractStravaCSV } from '../lib/importStrava';
 import { importHeartZip } from '../lib/importHeartZip';
 import { Landscape } from '../components/Brand';
 import { Sidebar } from '../components/Sidebar';
+import { LoadingScreen, InlineLoader } from '../components/LoadingScreen';
 import { getDistanceEquivalence, getTimeEquivalence, getElevationEquivalence } from '../lib/realWorldEquivalences';
 
 const COLORS = ['#2c806a', '#91c3a4', '#d7af74', '#cbd9d3'];
@@ -173,28 +174,16 @@ export default function DashboardPage() {
   const firstName = user?.name.trim().split(' ')[0] || 'deportista';
   const greeting = new Date().getHours() < 12 ? 'Buenos días' : new Date().getHours() < 20 ? 'Buenas tardes' : 'Buenas noches';
   if (loading) return (
-    <main className="dashboard-loading" role="status" aria-live="polite">
-      <section className="dashboard-loading-card">
-        <div className="dashboard-loading-brand" aria-label="RaceEstrategy">
-          <span className="dashboard-loading-brand-icon"><Mountain size={21} strokeWidth={2.3}/></span>
-          <span>race<span>estrategy</span><i>.</i></span>
-        </div>
-        <div className="dashboard-loading-art" aria-hidden="true">
-          <span className="dashboard-loading-orbit dashboard-loading-orbit-outer"/>
-          <span className="dashboard-loading-orbit dashboard-loading-orbit-inner"/>
-          <span className="dashboard-loading-mountain"><Mountain size={34} strokeWidth={1.7}/></span>
-        </div>
-        <span className="dashboard-loading-eyebrow">TU ESPACIO DEPORTIVO</span>
-        <h1>Preparando tu resumen</h1>
-        <p>Estamos organizando tu espacio y tus actividades deportivas.</p>
-        <div className="dashboard-loading-message">
-          <span className="loader" aria-hidden="true"/>
-          <span>Cargando tus datos…</span>
-        </div>
-        <div className="dashboard-loading-progress" aria-hidden="true"><span/></div>
-      </section>
-      <p className="dashboard-loading-footer">Un pequeño paso cada día te lleva a sitios increíbles.</p>
-    </main>
+    <LoadingScreen
+      eyebrow="TU ESPACIO DEPORTIVO"
+      title="Preparando tu resumen"
+      subtitle="Estamos organizando tu espacio y tus actividades deportivas."
+      messages={[
+        'Cargando tus datos…',
+        'Calculando distancias y desniveles…',
+        'Preparando tus gráficas…'
+      ]}
+    />
   );
   if (!user) return <main className="loading-screen"><p>{error || 'No se pudo cargar tu perfil.'}</p><button className="primary-btn" onClick={()=>navigate('/')}>Volver a entrar</button></main>;
 
@@ -242,7 +231,7 @@ export default function DashboardPage() {
         {status?.connected && importStatus?.imported && <div className="source-select" aria-label="Seleccionar origen de estadísticas"><span>Mostrar estadísticas de:</span><button className={source==='api'?'active':''} onClick={()=>void changeSource('api')}>Strava conectado</button><button className={source==='import'?'active':''} onClick={()=>void changeSource('import')}>Archivo importado ({formatNumber(importStatus.count)})</button></div>}
         {(!status?.connected && !importStatus?.imported) && <div className="preview-row"><span>¿Quieres ver cómo quedará con estadísticas?</span><button onClick={()=>setDemo(v=>!v)} className="preview-button">{demo?'Ocultar ejemplo':'Ver dashboard de ejemplo'} <ArrowRight size={16}/></button></div>}
         {showingDemo && <div className="demo-banner"><span className="demo-tag">MODO DEMOSTRACIÓN</span> Todos los números de esta pantalla son ficticios y no proceden de Strava.</div>}
-        {loadingStats && !visible && <div className="stats-loading"><div className="loader"/> Preparando tus estadísticas…</div>}
+        {loadingStats && !visible && <InlineLoader text="Preparando tus estadísticas…" />}
         {visible && <>
           <div className="section-title-row"><div><span className="eyebrow">TU ACTIVIDAD EN NÚMEROS</span><h2>El camino recorrido</h2></div><span className="section-help">{showingDemo?'Datos ficticios':source==='import'?`Historial importado · ${formatNumber(visible.sampleSize)} actividades`:`Últimas ${visible.sampleSize} actividades disponibles`}</span></div>
           <div className="stats-grid">

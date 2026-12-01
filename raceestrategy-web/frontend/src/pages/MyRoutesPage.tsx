@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { api, confirmAndDeleteAccount, User, getSavedRoutes, deleteSavedRoute, SavedRoute } from '../lib/api';
 import { Sidebar } from '../components/Sidebar';
+import { LoadingScreen, InlineLoader } from '../components/LoadingScreen';
 
 export default function MyRoutesPage() {
   const navigate = useNavigate();
@@ -32,15 +33,6 @@ export default function MyRoutesPage() {
   const [selectedRoute, setSelectedRoute] = useState<SavedRoute | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [filterSport, setFilterSport] = useState<string>('all');
-
-  useEffect(() => {
-    api<{ user: User }>('/auth/me')
-      .then(res => {
-        setUser(res.user);
-        loadRoutes();
-      })
-      .catch(() => navigate('/'));
-  }, [navigate]);
 
   const loadRoutes = async () => {
     setLoading(true);
@@ -57,6 +49,15 @@ export default function MyRoutesPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    api<{ user: User }>('/auth/me')
+      .then(res => {
+        setUser(res.user);
+        loadRoutes();
+      })
+      .catch(() => navigate('/'));
+  }, [navigate]);
 
   const handleDelete = async (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -101,9 +102,12 @@ export default function MyRoutesPage() {
 
   if (!user) {
     return (
-      <div className="loading-screen">
-        <div className="loader" /> Preparando tu espacio…
-      </div>
+      <LoadingScreen
+        eyebrow="MIS RUTAS"
+        title="Preparando tus rutas"
+        subtitle="Recuperando tus recorridos e itinerarios guardados."
+        messages={['Cargando tu espacio…', 'Leyendo rutas guardadas…']}
+      />
     );
   }
 
@@ -235,9 +239,7 @@ export default function MyRoutesPage() {
           )}
 
           {loading ? (
-            <div className="stats-loading">
-              <div className="loader" /> Cargando tus rutas guardadas…
-            </div>
+            <InlineLoader text="Cargando tus rutas guardadas…" />
           ) : routes.length === 0 ? (
             <div className="empty-state">
               <div className="empty-art">
