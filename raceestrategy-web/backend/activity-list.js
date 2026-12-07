@@ -30,7 +30,7 @@ export function toActivity(raw, source) {
 
 export function listActivities(activities, query = {}) {
   const q = String(query.q || '').toLocaleLowerCase('es').trim().slice(0, 120);
-  const sport = ['running','cycling','hiking','other'].includes(query.sport) ? query.sport : 'all';
+  const sport = ['running','cycling','hiking','other','mtb'].includes(query.sport) ? query.sport : 'all';
   const sort = SORTS.has(query.sort) ? query.sort : 'newest';
   const from = /^\d{4}-\d{2}-\d{2}$/.test(query.from || '') ? query.from : '';
   const to = /^\d{4}-\d{2}-\d{2}$/.test(query.to || '') ? query.to : '';
@@ -38,7 +38,11 @@ export function listActivities(activities, query = {}) {
   const requestedPage = Math.max(1, Math.min(100000, Number.parseInt(query.page, 10) || 1));
   const filtered = activities.filter(a => {
     if (q && !`${a.name} ${a.sport} ${a.sportType}`.toLocaleLowerCase('es').includes(q)) return false;
-    if (sport !== 'all' && a.category !== sport) return false;
+    if (sport === 'mtb') {
+      if (!/(?:mountain\s*bike|mtb|btt)/i.test(`${a.sportType} ${a.sport}`)) return false;
+    } else if (sport !== 'all' && a.category !== sport) {
+      return false;
+    }
     const day = a.date?.slice(0, 10) || '';
     if (from && day < from) return false;
     if (to && day > to) return false;

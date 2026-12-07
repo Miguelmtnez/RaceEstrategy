@@ -87,6 +87,29 @@ function geocodingCandidates(location) {
   return [...new Set(variants.filter(value => value.length >= 2))];
 }
 
+async function geocodeWithNominatim(fetchImpl, location) {
+  const url = new URL('https://nominatim.openstreetmap.org/search');
+  url.searchParams.set('q', location);
+  url.searchParams.set('format', 'json');
+  url.searchParams.set('limit', '1');
+  const response = await fetchImpl(url, {
+    signal: AbortSignal.timeout(8_000),
+    headers: { 'User-Agent': 'RaceEstrategy/1.0' },
+  });
+  if (!response.ok) return null;
+  const data = await response.json().catch(() => null);
+  const first = Array.isArray(data) ? data[0] : null;
+  const lat = Number(first?.lat);
+  const lon = Number(first?.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return {
+    latitude: lat,
+    longitude: lon,
+    name: first.display_name ? first.display_name.split(',').slice(0, 2).join(',').trim() : location,
+    approximate: true,
+  };
+}
+
 async function geocodeLocation(fetchImpl, location) {
   const original = String(location || '').trim();
   for (const candidate of geocodingCandidates(original)) {
@@ -97,6 +120,12 @@ async function geocodeLocation(fetchImpl, location) {
       // Si falla este candidato, intentar el siguiente; los demás puntos
       // de la ruta también podrán seguir resolviéndose.
     }
+  }
+  try {
+    const nominatimPoint = await geocodeWithNominatim(fetchImpl, original);
+    if (nominatimPoint) return nominatimPoint;
+  } catch {
+    // Ignorar error de fallback
   }
   return null;
 }
@@ -161,8 +190,8 @@ function aggregateForecasts(forecasts, locations) {
     temperatureMin: Number.isFinite(day.temperatureMin) ? day.temperatureMin : null,
     temperatureMax: Number.isFinite(day.temperatureMax) ? day.temperatureMax : null,
   }));
-  if (dailyForecast.length !== 16) {
-    throw new Error('Open-Meteo no devolvió los 16 días solicitados.');
+  if (!dailyForecast.length) {
+    throw new Error('Open-Meteo no devolvió días de pronóstico.');
   }
   return dailyForecast;
 }
