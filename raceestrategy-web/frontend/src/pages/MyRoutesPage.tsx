@@ -207,7 +207,7 @@ export default function MyRoutesPage() {
               >
                 Todas ({routes.length})
               </button>
-              {['Ciclismo', 'Running', 'Senderismo'].map(sp => {
+              {['Ciclismo', 'Mountain Bike', 'Running', 'Senderismo'].map(sp => {
                 const count = routes.filter(r => r.sport.toLowerCase() === sp.toLowerCase()).length;
                 if (count === 0) return null;
                 const active = filterSport.toLowerCase() === sp.toLowerCase();
