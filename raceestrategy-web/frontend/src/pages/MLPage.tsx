@@ -212,7 +212,7 @@ export default function MLPage() {
       await api('/ml/owned-types', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: ids.map(id => ({ id, activityType })) })
+        body: JSON.stringify({ ids, activityType })
       });
       await refresh();
     } catch (e) {

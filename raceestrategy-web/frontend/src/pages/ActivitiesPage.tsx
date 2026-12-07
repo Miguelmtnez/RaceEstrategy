@@ -173,33 +173,12 @@ export default function ActivitiesPage() {
           {noSource ? <section className="empty-state"><div className="empty-art"><MapPin size={32}/></div><h3>Todavía no hay actividades en este origen</h3><p>Importa tu historial desde el dashboard o conecta Strava para comenzar.</p><Link to="/dashboard" className="primary-btn activity-start">Importar mis actividades</Link></section> : <>
             <div className="activity-filters data-panel"><div className="panel-header"><div><span className="eyebrow">ENCUENTRA TU ENTRENAMIENTO</span><h3>Busca y filtra</h3></div><SlidersHorizontal size={21}/></div>
               <div className="activity-filter-grid"><label className="activity-search"><Search size={18}/><input type="search" placeholder="Buscar por nombre o modalidad" value={search} onChange={e=>setSearch(e.target.value)}/></label>
-                <label className="activity-control"><span>Deporte</span><select value={sport} onChange={e=>setSport(e.target.value)}><option value="all">Todos</option><option value="running">Carrera</option><option value="cycling">Ciclismo</option><option value="mtb">Mountain Bike</option><option value="hiking">Senderismo</option><option value="other">Otros</option></select></label>
+                <label className="activity-control"><span>Deporte</span><select value={sport} onChange={e=>setSport(e.target.value)}><option value="all">Todos</option><option value="running">Carrera</option><option value="cycling">Ciclismo</option><option value="mtb">MTB</option><option value="hiking">Senderismo</option><option value="other">Otros</option></select></label>
                 <label className="activity-control"><span>Ordenar</span><select value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">Más recientes</option><option value="oldest">Más antiguas</option><option value="distance">Mayor distancia</option><option value="duration">Más duración</option></select></label>
                 <label className="activity-control"><span>Desde</span><input type="date" value={from} max={to||undefined} onChange={e=>setFrom(e.target.value)}/></label>
                 <label className="activity-control"><span>Hasta</span><input type="date" value={to} min={from||undefined} onChange={e=>setTo(e.target.value)}/></label>
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', marginTop: '12px' }}>
-                <button
-                  type="button"
-                  onClick={() => setSport(sport === 'mtb' ? 'all' : 'mtb')}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '7px',
-                    padding: '8px 14px',
-                    borderRadius: '10px',
-                    border: sport === 'mtb' ? '1px solid #2c806a' : '1px solid #dce8df',
-                    background: sport === 'mtb' ? '#2c806a' : '#f8faf8',
-                    color: sport === 'mtb' ? '#ffffff' : '#2c4b3b',
-                    fontSize: '12px',
-                    fontWeight: 700,
-                    cursor: 'pointer'
-                  }}
-                >
-                  <Bike size={15} /> Mountain Bike
-                </button>
-                {(search||sport!=='all'||from||to||sort!=='newest')&&<button className="activity-clear" style={{ marginTop: 0 }} onClick={()=>{setSearch('');setSport('all');setFrom('');setTo('');setSort('newest')}}>Limpiar filtros</button>}
-              </div>
+              {(search||sport!=='all'||from||to||sort!=='newest')&&<button className="activity-clear" onClick={()=>{setSearch('');setSport('all');setFrom('');setTo('');setSort('newest')}}>Limpiar filtros</button>}
             </div>
             {error&&<div className="info-banner error" role="alert">{error}</div>}
             <section className="data-panel activity-results"><div className="panel-header"><div><span className="eyebrow">TODOS TUS ENTRENAMIENTOS</span><h3>{loading?'Consultando actividades…':`${fmt(listing?.total||0)} actividades`}</h3></div><span className="panel-chip"><RefreshCcw size={14}/> {source==='import'?'Historial importado':'Sincronizadas'}</span></div>
