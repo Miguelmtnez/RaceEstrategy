@@ -108,6 +108,13 @@ export default function MLPage() {
 
   // Listados cargados para selección directa
   const [savedRoutesList, setSavedRoutesList] = useState<SavedRoute[]>([]);
+  const savedRoutesForSport = savedRoutesList.filter(r =>
+    r.sport === (
+      sport === 'Carrera' ? 'Running' :
+      sport === 'Bicicleta' ? 'Ciclismo' :
+      sport
+    )
+  );
   const [loadingSavedRoutes, setLoadingSavedRoutes] = useState(false);
   const [selectedSavedRouteId, setSelectedSavedRouteId] = useState<number | null>(null);
 
@@ -536,7 +543,14 @@ export default function MLPage() {
 
           <div className="ml-sport-tabs" role="group" aria-label="Modalidad del Laboratorio IA">
             {SPORT_OPTIONS.map(s => (
-              <button type="button" key={s} className={sport === s ? 'active' : ''} onClick={() => { setSport(s); setPrediction(null); setPredictionError(''); setMode('rodaje'); }}>
+              <button type="button" key={s} className={sport === s ? 'active' : ''} onClick={() => {
+                    setSport(s);
+                    setSelectedSavedRouteId(null);
+                    setRouteFileSuccess('');
+                    setPrediction(null);
+                    setPredictionError('');
+                    setMode('rodaje');
+                  }}>
                 {s}
               </button>
             ))}
@@ -750,7 +764,7 @@ export default function MLPage() {
 
                 {loadingSavedRoutes ? (
                   <p style={{ fontSize: '13px', color: '#688574', margin: 0 }}>Cargando tus rutas guardadas…</p>
-                ) : savedRoutesList.length === 0 ? (
+                ) : savedRoutesForSport.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '20px', color: '#688574', fontSize: '13px' }}>
                     <p style={{ margin: '0 0 10px' }}>Aún no tienes rutas guardadas en tu colección.</p>
                     <Link to="/rutas" className="primary-btn" style={{ padding: '8px 16px', fontSize: '12px', textDecoration: 'none', display: 'inline-flex' }}>
@@ -777,8 +791,8 @@ export default function MLPage() {
                         cursor: 'pointer'
                       }}
                     >
-                      <option value="">-- Elige una ruta de tu lista ({savedRoutesList.length} disponibles) --</option>
-                      {savedRoutesList.map(r => (
+                      <option value="">-- Elige una ruta de tu lista ({savedRoutesForSport.length} disponibles) --</option>
+                      {savedRoutesForSport.map(r => (
                         <option key={r.id} value={r.id}>
                           {r.title} · {r.sport} · {r.distance} ({r.elevation}) {r.maps_url ? '🗺️ Con GPS Maps' : ''}
                         </option>
