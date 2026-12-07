@@ -1,6 +1,6 @@
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
-const MAX_ROUTE_POINTS = 7;
+const MAX_ROUTE_POINTS = 1;
 
 function isGoogleMapsDirectionsUrl(value) {
   try {
