@@ -113,9 +113,16 @@ export default function MyRoutesPage() {
 
   const firstName = user.name.trim().split(' ')[0] || 'deportista';
 
+  const matchesSport = (routeSport: string, filter: string) => {
+    const s = routeSport.toLowerCase();
+    const f = filter.toLowerCase();
+    if (f === 'mtb') return s === 'mtb' || s === 'mountain bike' || s === 'mountainbike';
+    return s === f;
+  };
+
   const filteredRoutes = routes.filter(r => {
     if (filterSport === 'all') return true;
-    return r.sport.toLowerCase() === filterSport.toLowerCase();
+    return matchesSport(r.sport, filterSport);
   });
 
   return (
@@ -207,8 +214,8 @@ export default function MyRoutesPage() {
               >
                 Todas ({routes.length})
               </button>
-              {['Ciclismo', 'Mountain Bike', 'Running', 'Senderismo'].map(sp => {
-                const count = routes.filter(r => r.sport.toLowerCase() === sp.toLowerCase()).length;
+              {['Ciclismo', 'MTB', 'Running', 'Senderismo'].map(sp => {
+                const count = routes.filter(r => matchesSport(r.sport, sp)).length;
                 if (count === 0) return null;
                 const active = filterSport.toLowerCase() === sp.toLowerCase();
                 return (
